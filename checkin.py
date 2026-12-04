@@ -143,11 +143,11 @@ async def login_with_credentials(
 	account_name: str,
 	provider_config,
 	provider_name: str,
-	email: str,
+	login_identifier: str,
 	password: str,
 ) -> BrowserLoginResult | None:
-	"""使用邮箱密码通过浏览器登录，返回 cookies 与拦截到的 api user id。"""
-	print(f'[PROCESSING] {account_name}: Logging in with email/password...')
+	"""使用用户名或邮箱及密码通过浏览器登录，返回 cookies 与 api user id。"""
+	print(f'[PROCESSING] {account_name}: Logging in with username/email and password...')
 
 	login_url = f'{provider_config.domain}{provider_config.login_path}'
 	settings = load_browser_login_settings(
@@ -188,11 +188,11 @@ async def login_with_credentials(
 
 		if not await is_logged_in(page):
 			if await has_session_cookie(page):
-				print(f'[WARN] {account_name}: Stale session cookie on login page, forcing email login')
-			await save_login_screenshot(page, provider_name, account_name, 'before-email-login')
+				print(f'[WARN] {account_name}: Stale session cookie on login page, forcing username/email login')
+			await save_login_screenshot(page, provider_name, account_name, 'before-credentials-login')
 			await login_with_email_form(
 				page,
-				email,
+				login_identifier,
 				password,
 				timeout_ms,
 				provider=provider_name,
@@ -362,26 +362,29 @@ async def check_in_account(account: AccountConfig, account_index: int, app_confi
 
 	print(f'[INFO] {account_name}: Using provider "{account.provider}" ({provider_config.domain})')
 
-	# 邮箱密码优先
+	# 用户名或邮箱及密码优先
 	all_cookies = None
 	resolved_api_user: str | None = None
 	auth_method = None
 	if account.has_login_credentials():
-		print(f'[INFO] {account_name}: Attempting email/password login (priority)...')
-		assert account.email is not None and account.password is not None
+		print(f'[INFO] {account_name}: Attempting username/email and password login (priority)...')
+		login_identifier = account.get_login_identifier()
+		assert login_identifier is not None and account.password is not None
 		login_result = await login_with_credentials(
 			account_name,
 			provider_config,
 			account.provider,
-			account.email,
+			login_identifier,
 			account.password,
 		)
 		if login_result:
 			all_cookies = login_result.cookies
 			resolved_api_user = login_result.api_user
-			auth_method = 'email/password'
+			auth_method = 'username/email and password'
 		else:
-			print(f'[FAILED] {account_name}: Email/password login failed, will not use stale session cookies')
+			print(
+				f'[FAILED] {account_name}: Username/email and password login failed, will not use stale session cookies'
+			)
 			return False, None, None
 	else:
 		user_cookies = parse_cookies(account.cookies)
