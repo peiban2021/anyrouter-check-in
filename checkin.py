@@ -382,7 +382,9 @@ async def check_in_account(account: AccountConfig, account_index: int, app_confi
 			resolved_api_user = login_result.api_user
 			auth_method = 'username/email and password'
 		else:
-			print(f'[FAILED] {account_name}: Username/email and password login failed, will not use stale session cookies')
+			print(
+				f'[FAILED] {account_name}: Username/email and password login failed, will not use stale session cookies'
+			)
 			return False, None, None
 	else:
 		user_cookies = parse_cookies(account.cookies)
