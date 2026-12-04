@@ -30,7 +30,9 @@
 
 ### 2. 获取账号信息
 
-对于每个需要签到的账号，你需要获取：(可借助 [在线 Secrets 配置生成器](https://millylee.github.io/anyrouter-check-in/))
+推荐使用用户名或邮箱 + 密码登录，脚本会自动获取 cookies 与用户标识，可直接跳到第 3 步配置。
+
+如果使用 session cookies 登录，需要获取以下信息：(可借助 [在线 Secrets 配置生成器](https://millylee.github.io/anyrouter-check-in/))
 
 1. **Cookies**: 用于身份验证
 2. **API User**: 用于请求头的 new-api-user 参数（自己配置其它平台时该值需要注意匹配）
@@ -66,7 +68,7 @@
 [
   {
     "name": "我的主账号",
-    "email": "account1@example.com",
+    "username": "your_username",
     "password": "account1_password"
   },
   {
@@ -80,9 +82,11 @@
 
 **字段说明**：
 
-- `email` + `password`：推荐的浏览器登录方式，登录成功后会自动获取 cookies 与用户标识
+- `username` + `password`：使用网站的登录用户名与密码，登录成功后会自动获取 cookies 与用户标识
+- `email` + `password`：使用邮箱与密码，兼容原有配置（包括之前把用户名填写在 `email` 中的配置）
+- `username` 和 `email` 同时填写时，优先使用非空的 `username`；网站本身需支持对应的登录方式
 - `cookies`：兼容旧版的 session cookies 登录方式
-- `api_user`：session cookies 登录时用于请求头的 new-api-user 参数；邮箱密码登录可省略
+- `api_user`：session cookies 登录时用于请求头的 new-api-user 参数；用户名或邮箱密码登录可省略
 - `provider` (可选)：指定使用的服务商，默认为 `anyrouter`
 - `name` (可选)：自定义账号显示名称，用于通知和日志中标识账号
 
@@ -366,6 +370,8 @@ uv run python -m cloakbrowser install
 # 创建 .env 文件并配置（注意：JSON 必须是单行格式）
 # 示例：
 # ANYROUTER_ACCOUNTS=[{"name":"账号1","email":"your@email.com","password":"your_password"}]
+# 用户名登录示例：
+# ANYROUTER_ACCOUNTS=[{"name":"账号1","username":"your_username","password":"your_password"}]
 # PROVIDERS={"agentrouter":{"domain":"https://agentrouter.org"}}
 # PROXY_SUBSCRIPTION_URL=https://example.com/sub?token=xxx
 # CHECKIN_PROXY_URL=http://127.0.0.1:7890
